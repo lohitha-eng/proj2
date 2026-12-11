@@ -1,0 +1,195 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | FoodFlow{% endblock %}
+
+{% block content %}
+
+<section class="analytics-intro">
+    <p class="eyebrow">BUSINESS INTELLIGENCE</p>
+    <h1>FoodFlow Business Analytics</h1>
+    <p>
+        Analyse order patterns, restaurant performance
+        and delivery efficiency using MySQL.
+    </p>
+</section>
+
+
+{% if error %}
+
+    <div class="alert">
+        <strong>Database Error:</strong>
+        {{ error }}
+    </div>
+
+{% else %}
+
+    <!-- AVERAGE DELIVERY TIME -->
+
+    <section class="analytics-card">
+
+        <p class="eyebrow">DELIVERY PERFORMANCE</p>
+        <h2>Average Delivery Time</h2>
+
+        <div class="metric">
+
+            {% if delivery_stats and delivery_stats.avg_delivery_minutes is not none %}
+
+                {{ delivery_stats.avg_delivery_minutes }}
+                <span>minutes</span>
+
+            {% else %}
+
+                No completed deliveries
+
+            {% endif %}
+
+        </div>
+
+        <p class="description">
+            Average time taken from restaurant pickup
+            to customer delivery.
+        </p>
+
+    </section>
+
+
+    <!-- PEAK ORDER HOURS -->
+
+    <section class="analytics-card">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">ORDER PATTERNS</p>
+                <h2>Peak Order Hours</h2>
+            </div>
+
+            <span class="tag">Customer Demand</span>
+        </div>
+
+        {% if peak_hours %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order Hour</th>
+                            <th>Total Orders</th>
+                            <th>Distribution</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in peak_hours %}
+
+                            <tr>
+
+                                <td>
+                                    {{ "%02d"|format(item.order_hour) }}:00
+                                </td>
+
+                                <td>
+                                    {{ item.total_orders }}
+                                </td>
+
+                                <td>
+                                    <div class="bar-background">
+                                        <div
+                                            class="bar"
+                                            style="width: {{ item.bar_width }}%;"
+                                        ></div>
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No order records available.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- TOP RESTAURANTS -->
+
+    <section class="analytics-card">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">RESTAURANT PERFORMANCE</p>
+                <h2>Restaurant Order Rankings</h2>
+            </div>
+
+            <span class="tag">By Total Orders</span>
+        </div>
+
+        {% if top_restaurants %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Restaurant Name</th>
+                            <th>Total Orders</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for restaurant in top_restaurants %}
+
+                            <tr>
+
+                                <td class="rank">
+                                    #{{ loop.index }}
+                                </td>
+
+                                <td>
+                                    {{ restaurant.restaurant_name }}
+                                </td>
+
+                                <td>
+                                    {{ restaurant.total_orders }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No restaurant records available.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+{% endif %}
+
+{% endblock %}

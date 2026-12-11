@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | FoodFlow{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <div>
+        <p class="eyebrow">DATABASE MANAGEMENT SYSTEM</p>
+
+        <h1>Food delivery operations</h1>
+
+        <p>
+            Monitor customers, restaurants and order progress
+            using the MySQL database.
+        </p>
+
+        <p>
+            <a href="{{ url_for('analytics') }}" class="table-link">
+                View Business Analytics →
+            </a>
+        </p>
+    </div>
+
+    <!-- ORDER TRACKING FORM -->
+
+    <form class="track-form" method="POST" action="{{ url_for('track') }}">
+
+        <label for="order_id">Track an order</label>
+
+        <div class="inline-form">
+
+            <input
+                id="order_id"
+                name="order_id"
+                type="number"
+                min="1"
+                placeholder="Enter order ID"
+                required
+            >
+
+            <button type="submit">Track</button>
+
+        </div>
+
+        <small>Try sample order IDs 1–12.</small>
+
+    </form>
+
+</section>
+
+
+<!-- DATABASE ERROR -->
+
+{% if error %}
+
+    <div class="alert">
+
+        Database connection error: {{ error }}
+
+        <br>
+
+        Check MySQL, your .env file, and whether
+        schema.sql and seed.sql were executed.
+
+    </div>
+
+{% endif %}
+
+
+<!-- DASHBOARD STATISTICS -->
+
+{% if summary %}
+
+<section class="stats">
+
+    <article class="stat">
+        <span>Total orders</span>
+        <strong>{{ summary.total_orders }}</strong>
+    </article>
+
+    <article class="stat">
+        <span>Customers</span>
+        <strong>{{ summary.total_customers }}</strong>
+    </article>
+
+    <article class="stat">
+        <span>Active restaurants</span>
+        <strong>{{ summary.active_restaurants }}</strong>
+    </article>
+
+    <article class="stat">
+        <span>Ongoing orders</span>
+        <strong>{{ summary.ongoing_orders }}</strong>
+    </article>
+
+</section>
+
+{% endif %}
+
+
+<!-- RECENT ORDERS -->
+<section class="panel" id="recent-orders">
+
+    <div class="section-heading">
+
+        <div>
+            <p class="eyebrow">LIVE DATABASE VIEW</p>
+            <h2>Recent orders</h2>
+        </div>
+
+        <span class="tag">Latest 10</span>
+
+    </div>
+
+    {% if orders %}
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Restaurant</th>
+                        <th>Order time</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                        <tr>
+
+                            <td>#{{ order.order_id }}</td>
+
+                            <td>{{ order.full_name }}</td>
+
+                            <td>{{ order.restaurant_name }}</td>
+
+                            <td>{{ order.order_datetime }}</td>
+
+                            <td>
+                                <span class="status">
+                                    {{ order.order_status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a
+                                    class="table-link"
+                                    href="{{ url_for('order_detail', order_id=order.order_id) }}"
+                                >
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% elif not error %}
+
+        <p>No orders found. Run the sample data SQL script.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

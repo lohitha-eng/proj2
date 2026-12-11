@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block title %}Track Order | FoodFlow{% endblock %}
+
+{% block content %}
+
+<section class="panel narrow">
+
+    <p class="eyebrow">ORDER TRACKING</p>
+
+    <h1>Order Status</h1>
+
+    <form
+        class="track-form standalone"
+        method="POST"
+        action="{{ url_for('track') }}"
+    >
+
+        <label for="order_id">Enter order ID</label>
+
+        <div class="inline-form">
+
+            <input
+                id="order_id"
+                name="order_id"
+                type="number"
+                min="1"
+                placeholder="Example: 1"
+                required
+            >
+
+            <button type="submit">Search</button>
+
+        </div>
+
+    </form>
+
+
+    {% if error %}
+
+        <div class="alert">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    {% if order %}
+
+        <div class="order-card">
+
+            <div class="order-top">
+
+                <span class="tag">
+                    Order #{{ order.order_id }}
+                </span>
+
+                <span class="status">
+                    {{ order.order_status }}
+                </span>
+
+            </div>
+
+
+            <h2>{{ order.restaurant_name }}</h2>
+
+            <p>
+                <strong>Customer:</strong>
+                {{ order.full_name }}
+            </p>
+
+            <p>
+                <strong>Order placed:</strong>
+                {{ order.order_datetime }}
+            </p>
+
+            <p>
+                <strong>Delivery address:</strong>
+                {{ order.delivery_address }}
+            </p>
+
+            <p class="total">
+                Order total:
+                ₹{{ "%.2f"|format(order.order_total) }}
+            </p>
+
+
+            <hr>
+
+
+            <h3>Delivery Information</h3>
+
+            <p>
+                <strong>Delivery status:</strong>
+                {{ order.delivery_status or "Not assigned" }}
+            </p>
+
+            <p>
+                <strong>Delivery partner:</strong>
+                {{ order.partner_name or "Not assigned yet" }}
+            </p>
+
+            <p>
+                <strong>Pickup time:</strong>
+                {{ order.pickup_datetime or "Not available" }}
+            </p>
+
+            <p>
+                <strong>Delivered time:</strong>
+                {{ order.delivered_datetime or "Not delivered yet" }}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <a class="back-link" href="{{ url_for('index') }}">
+        &larr; Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}
